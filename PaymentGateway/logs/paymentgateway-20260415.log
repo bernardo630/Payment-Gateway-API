@@ -1,0 +1,45 @@
+2026-04-15 13:23:23.978 +01:00 [INF]  | Payment Gateway API iniciada. Swagger disponível em /swagger
+2026-04-15 13:23:27.484 +01:00 [INF] Microsoft.Hosting.Lifetime | Now listening on: http://localhost:5131
+2026-04-15 13:23:27.554 +01:00 [INF] Microsoft.Hosting.Lifetime | Application started. Press Ctrl+C to shut down.
+2026-04-15 13:23:27.558 +01:00 [INF] Microsoft.Hosting.Lifetime | Hosting environment: Development
+2026-04-15 13:23:27.565 +01:00 [INF] Microsoft.Hosting.Lifetime | Content root path: C:\Users\Benny Aragão\Desktop\BenProject\PaymentGateway
+2026-04-15 13:24:35.883 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request starting HTTP/1.1 GET http://localhost:5131/ - null null
+2026-04-15 13:24:42.966 +01:00 [WRN] Microsoft.AspNetCore.HttpsPolicy.HttpsRedirectionMiddleware | Failed to determine the https port for redirect.
+2026-04-15 13:24:43.086 +01:00 [INF] Microsoft.AspNetCore.Routing.EndpointMiddleware | Executing endpoint 'HTTP: GET /'
+2026-04-15 13:24:43.260 +01:00 [INF] Microsoft.AspNetCore.Http.Result.RedirectResult | Executing RedirectResult, redirecting to /swagger.
+2026-04-15 13:24:43.367 +01:00 [INF] Microsoft.AspNetCore.Routing.EndpointMiddleware | Executed endpoint 'HTTP: GET /'
+2026-04-15 13:24:43.382 +01:00 [INF] Serilog.AspNetCore.RequestLoggingMiddleware | HTTP GET / respondeu 302 em 6184.2798 ms
+2026-04-15 13:24:43.886 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request finished HTTP/1.1 GET http://localhost:5131/ - 302 0 null 8180.4666ms
+2026-04-15 13:24:43.946 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request starting HTTP/1.1 GET http://localhost:5131/swagger - null null
+2026-04-15 13:24:43.999 +01:00 [INF] Serilog.AspNetCore.RequestLoggingMiddleware | HTTP GET /swagger respondeu 301 em 7.4886 ms
+2026-04-15 13:24:44.060 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request finished HTTP/1.1 GET http://localhost:5131/swagger - 301 0 null 89.0338ms
+2026-04-15 13:24:44.159 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request starting HTTP/1.1 GET http://localhost:5131/swagger/index.html - null null
+2026-04-15 13:24:45.361 +01:00 [INF] Serilog.AspNetCore.RequestLoggingMiddleware | HTTP GET /swagger/index.html respondeu 200 em 1182.0292 ms
+2026-04-15 13:24:45.366 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request finished HTTP/1.1 GET http://localhost:5131/swagger/index.html - 200 null text/html;charset=utf-8 1206.6447ms
+2026-04-15 13:24:45.491 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request starting HTTP/1.1 GET http://localhost:5131/swagger/index.css - null null
+2026-04-15 13:24:45.502 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request starting HTTP/1.1 GET http://localhost:5131/swagger/swagger-ui-bundle.js - null null
+2026-04-15 13:24:45.506 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request starting HTTP/1.1 GET http://localhost:5131/swagger/swagger-ui-standalone-preset.js - null null
+2026-04-15 13:24:45.508 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request starting HTTP/1.1 GET http://localhost:5131/swagger/index.js - null null
+2026-04-15 13:24:45.511 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request starting HTTP/1.1 GET http://localhost:5131/swagger/swagger-ui.css - null null
+2026-04-15 13:24:45.605 +01:00 [INF] Serilog.AspNetCore.RequestLoggingMiddleware | HTTP GET /swagger/index.js respondeu 200 em 45.9994 ms
+2026-04-15 13:24:45.619 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request finished HTTP/1.1 GET http://localhost:5131/swagger/index.js - 200 null application/javascript;charset=utf-8 110.7846ms
+2026-04-15 13:24:45.772 +01:00 [INF] Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware | Sending file. Request path: '/index.css'. Physical path: 'N/A'
+2026-04-15 13:24:45.777 +01:00 [INF] Serilog.AspNetCore.RequestLoggingMiddleware | HTTP GET /swagger/index.css respondeu 200 em 265.4915 ms
+2026-04-15 13:24:45.783 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request finished HTTP/1.1 GET http://localhost:5131/swagger/index.css - 200 202 text/css 292.7926ms
+2026-04-15 13:24:46.063 +01:00 [INF] Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware | Sending file. Request path: '/swagger-ui.css'. Physical path: 'N/A'
+2026-04-15 13:24:46.067 +01:00 [INF] Serilog.AspNetCore.RequestLoggingMiddleware | HTTP GET /swagger/swagger-ui.css respondeu 200 em 501.2176 ms
+2026-04-15 13:24:46.078 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request finished HTTP/1.1 GET http://localhost:5131/swagger/swagger-ui.css - 200 152034 text/css 566.5408ms
+2026-04-15 13:24:46.096 +01:00 [INF] Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware | Sending file. Request path: '/swagger-ui-standalone-preset.js'. Physical path: 'N/A'
+2026-04-15 13:24:46.099 +01:00 [INF] Serilog.AspNetCore.RequestLoggingMiddleware | HTTP GET /swagger/swagger-ui-standalone-preset.js respondeu 200 em 553.1662 ms
+2026-04-15 13:24:46.103 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request finished HTTP/1.1 GET http://localhost:5131/swagger/swagger-ui-standalone-preset.js - 200 230293 text/javascript 596.7851ms
+2026-04-15 13:24:47.877 +01:00 [INF] Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware | Sending file. Request path: '/swagger-ui-bundle.js'. Physical path: 'N/A'
+2026-04-15 13:24:47.887 +01:00 [INF] Serilog.AspNetCore.RequestLoggingMiddleware | HTTP GET /swagger/swagger-ui-bundle.js respondeu 200 em 2360.3399 ms
+2026-04-15 13:24:47.910 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request finished HTTP/1.1 GET http://localhost:5131/swagger/swagger-ui-bundle.js - 200 1452753 text/javascript 2408.1374ms
+2026-04-15 13:24:48.201 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request starting HTTP/1.1 GET http://localhost:5131/swagger/v1/swagger.json - null null
+2026-04-15 13:24:48.694 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request starting HTTP/1.1 GET http://localhost:5131/swagger/favicon-32x32.png - null null
+2026-04-15 13:24:48.710 +01:00 [INF] Microsoft.AspNetCore.StaticFiles.StaticFileMiddleware | Sending file. Request path: '/favicon-32x32.png'. Physical path: 'N/A'
+2026-04-15 13:24:48.729 +01:00 [INF] Serilog.AspNetCore.RequestLoggingMiddleware | HTTP GET /swagger/favicon-32x32.png respondeu 200 em 19.5932 ms
+2026-04-15 13:24:48.760 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request finished HTTP/1.1 GET http://localhost:5131/swagger/favicon-32x32.png - 200 628 image/png 66.4775ms
+2026-04-15 13:24:51.290 +01:00 [INF] Serilog.AspNetCore.RequestLoggingMiddleware | HTTP GET /swagger/v1/swagger.json respondeu 200 em 3082.9112 ms
+2026-04-15 13:24:51.297 +01:00 [INF] Microsoft.AspNetCore.Hosting.Diagnostics | Request finished HTTP/1.1 GET http://localhost:5131/swagger/v1/swagger.json - 200 null application/json;charset=utf-8 3095.6493ms
+2026-04-15 13:44:31.660 +01:00 [INF] Microsoft.Hosting.Lifetime | Application is shutting down...

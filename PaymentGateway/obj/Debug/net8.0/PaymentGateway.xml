@@ -1,0 +1,405 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>PaymentGateway</name>
+    </assembly>
+    <members>
+        <member name="T:PaymentGateway.Controllers.PaymentsController">
+            <summary>
+            Endpoints para processamento de pagamentos via Gateway Simulado.
+            </summary>
+        </member>
+        <member name="M:PaymentGateway.Controllers.PaymentsController.Charge(PaymentGateway.Models.PaymentRequest,System.Threading.CancellationToken)">
+             <summary>
+             Processa uma requisição de pagamento com cartão de crédito.
+             </summary>
+             <remarks>
+             Valida os dados do cartão (Algoritmo de Luhn + expiração), simula a comunicação
+             assíncrona com o banco emissor e retorna o resultado da transação.
+            
+             **Cartões de Teste disponíveis:**
+            
+             | Número do Cartão   | Comportamento              |
+             |--------------------|----------------------------|
+             | 4532015112830366   | Aprovado (padrão)          |
+             | 4000000000000002   | Recusado                   |
+             | 4000000000009995   | Saldo Insuficiente         |
+             | 4000000000009987   | Limite Excedido            |
+             | 4000000000000119   | Erro de Processamento      |
+            
+             **Nota:** Todos os números acima passam na validação de Luhn.
+             </remarks>
+             <param name="request">Dados do pagamento.</param>
+             <param name="cancellationToken">Token de cancelamento.</param>
+             <response code="200">Requisição processada. Verifique o campo `status` para saber se foi aprovada ou recusada.</response>
+             <response code="400">Dados de entrada inválidos (falha de validação dos campos).</response>
+             <response code="401">Chave de API ausente ou inválida.</response>
+             <response code="500">Erro interno inesperado no servidor.</response>
+        </member>
+        <member name="M:PaymentGateway.Controllers.PaymentsController.Refund(PaymentGateway.Models.RefundRequest,System.Threading.CancellationToken)">
+            <summary>
+            Realiza o estorno (total ou parcial) de uma transação aprovada.
+            </summary>
+            <param name="request">Dados do estorno.</param>
+            <param name="cancellationToken">Token de cancelamento.</param>
+            <response code="200">Estorno processado com sucesso.</response>
+            <response code="400">Dados inválidos ou regra de negócio violada (ex: estorno maior que o original).</response>
+            <response code="401">Chave de API ausente ou inválida.</response>
+            <response code="404">Transação original não encontrada.</response>
+            <response code="500">Erro interno inesperado no servidor.</response>
+        </member>
+        <member name="M:PaymentGateway.Controllers.PaymentsController.GetTransaction(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Consulta o status e detalhes de uma transação pelo ID.
+            </summary>
+            <param name="transactionId">ID da transação (ex: TXN-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).</param>
+            <param name="cancellationToken">Token de cancelamento.</param>
+            <response code="200">Transação encontrada.</response>
+            <response code="401">Chave de API ausente ou inválida.</response>
+            <response code="404">Transação não encontrada.</response>
+        </member>
+        <member name="M:PaymentGateway.Controllers.PaymentsController.ValidateCard(PaymentGateway.Models.CardInfo)">
+            <summary>
+            Valida os dados de um cartão de crédito sem realizar cobrança (útil para tokenização).
+            </summary>
+            <param name="card">Dados do cartão a ser validado.</param>
+            <response code="200">Resultado da validação do cartão.</response>
+            <response code="400">Dados do cartão inválidos.</response>
+            <response code="401">Chave de API ausente ou inválida.</response>
+        </member>
+        <member name="T:PaymentGateway.Middleware.ApiKeyMiddleware">
+            <summary>
+            Middleware de autenticação via API Key.
+            Intercepta todas as requisições à API e valida a chave no header 'X-Api-Key'.
+            </summary>
+        </member>
+        <member name="T:PaymentGateway.Models.ApiErrorResponse">
+            <summary>
+            Resposta padronizada para erros da API.
+            </summary>
+        </member>
+        <member name="P:PaymentGateway.Models.ApiErrorResponse.StatusCode">
+            <summary>
+            Código HTTP do erro.
+            </summary>
+            <example>400</example>
+        </member>
+        <member name="P:PaymentGateway.Models.ApiErrorResponse.Error">
+            <summary>
+            Mensagem de erro principal.
+            </summary>
+            <example>Dados de pagamento inválidos.</example>
+        </member>
+        <member name="P:PaymentGateway.Models.ApiErrorResponse.Details">
+            <summary>
+            Lista de detalhes de validação (quando aplicável).
+            </summary>
+        </member>
+        <member name="P:PaymentGateway.Models.ApiErrorResponse.CorrelationId">
+            <summary>
+            ID de correlação para rastreamento nos logs.
+            </summary>
+            <example>cor-7f3a2b1c</example>
+        </member>
+        <member name="P:PaymentGateway.Models.ApiErrorResponse.Timestamp">
+            <summary>
+            Timestamp do erro em UTC.
+            </summary>
+        </member>
+        <member name="T:PaymentGateway.Models.CardInfo">
+            <summary>
+            Informações do cartão de crédito para processamento do pagamento.
+            </summary>
+        </member>
+        <member name="P:PaymentGateway.Models.CardInfo.CardNumber">
+            <summary>
+            Número do cartão (16 dígitos, sem espaços ou traços).
+            </summary>
+            <example>4532015112830366</example>
+        </member>
+        <member name="P:PaymentGateway.Models.CardInfo.HolderName">
+            <summary>
+            Nome do titular do cartão como impresso no cartão.
+            </summary>
+            <example>JOAO DA SILVA</example>
+        </member>
+        <member name="P:PaymentGateway.Models.CardInfo.ExpiryMonth">
+            <summary>
+            Mês de validade do cartão (1-12).
+            </summary>
+            <example>12</example>
+        </member>
+        <member name="P:PaymentGateway.Models.CardInfo.ExpiryYear">
+            <summary>
+            Ano de validade do cartão (4 dígitos, ex: 2027).
+            </summary>
+            <example>2027</example>
+        </member>
+        <member name="P:PaymentGateway.Models.CardInfo.Cvv">
+            <summary>
+            Código de segurança CVV (3 ou 4 dígitos).
+            </summary>
+            <example>123</example>
+        </member>
+        <member name="P:PaymentGateway.Models.CardInfo.LastFourDigits">
+            <summary>
+            Retorna os últimos 4 dígitos do cartão para exibição segura.
+            </summary>
+        </member>
+        <member name="P:PaymentGateway.Models.CardInfo.MaskedNumber">
+            <summary>
+            Retorna o número do cartão mascarado para logs (ex: ****-****-****-1234).
+            </summary>
+        </member>
+        <member name="T:PaymentGateway.Models.PaymentRequest">
+            <summary>
+            Requisição de processamento de pagamento.
+            </summary>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentRequest.OrderId">
+            <summary>
+            Identificador único do pedido no sistema do comerciante.
+            </summary>
+            <example>ORD-20260415-001</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentRequest.AmountInCents">
+            <summary>
+            Valor total da transação em centavos (ex: 1990 = R$ 19,90).
+            </summary>
+            <example>1990</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentRequest.Currency">
+            <summary>
+            Código da moeda no formato ISO 4217.
+            </summary>
+            <example>BRL</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentRequest.Description">
+            <summary>
+            Descrição ou motivo do pagamento.
+            </summary>
+            <example>Compra de produto #12345</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentRequest.Card">
+            <summary>
+            Informações do cartão de crédito.
+            </summary>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentRequest.FormattedAmount">
+            <summary>
+            Valor formatado para exibição (ex: R$ 19,90).
+            </summary>
+        </member>
+        <member name="T:PaymentGateway.Models.PaymentResponse">
+            <summary>
+            Resposta do processamento de um pagamento.
+            </summary>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.TransactionId">
+            <summary>
+            Identificador único da transação gerado pelo gateway.
+            </summary>
+            <example>TXN-a3f2b1c4-8e9d-4f7a-b2c3-1d4e5f6a7b8c</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.OrderId">
+            <summary>
+            ID do pedido original informado pelo comerciante.
+            </summary>
+            <example>ORD-20260415-001</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.Status">
+            <summary>
+            Status da transação.
+            </summary>
+            <example>Approved</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.Message">
+            <summary>
+            Mensagem descritiva sobre o resultado da transação.
+            </summary>
+            <example>Pagamento aprovado com sucesso.</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.AmountInCents">
+            <summary>
+            Valor processado em centavos.
+            </summary>
+            <example>1990</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.Currency">
+            <summary>
+            Código da moeda da transação.
+            </summary>
+            <example>BRL</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.CardLastFour">
+            <summary>
+            Últimos 4 dígitos do cartão utilizado.
+            </summary>
+            <example>0366</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.AuthorizationCode">
+            <summary>
+            Código de autorização gerado pelo banco (presente apenas em transações aprovadas).
+            </summary>
+            <example>AUTH-789456</example>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.ProcessedAt">
+            <summary>
+            Data e hora UTC do processamento da transação.
+            </summary>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.BankResponseTimeMs">
+            <summary>
+            Tempo de resposta simulado do banco em milissegundos.
+            </summary>
+        </member>
+        <member name="P:PaymentGateway.Models.PaymentResponse.IsApproved">
+            <summary>
+            Indica se a transação foi aprovada.
+            </summary>
+        </member>
+        <member name="T:PaymentGateway.Models.RefundRequest">
+            <summary>
+            Requisição de estorno de uma transação previamente aprovada.
+            </summary>
+        </member>
+        <member name="P:PaymentGateway.Models.RefundRequest.TransactionId">
+            <summary>
+            ID da transação original a ser estornada.
+            </summary>
+            <example>TXN-a3f2b1c4-8e9d-4f7a-b2c3-1d4e5f6a7b8c</example>
+        </member>
+        <member name="P:PaymentGateway.Models.RefundRequest.AmountInCents">
+            <summary>
+            Valor do estorno em centavos (deve ser menor ou igual ao valor original).
+            Omitir para estorno total.
+            </summary>
+            <example>500</example>
+        </member>
+        <member name="P:PaymentGateway.Models.RefundRequest.Reason">
+            <summary>
+            Motivo do estorno.
+            </summary>
+            <example>Produto não entregue</example>
+        </member>
+        <member name="T:PaymentGateway.Models.TransactionStatus">
+            <summary>
+            Status possíveis de uma transação de pagamento.
+            </summary>
+        </member>
+        <member name="F:PaymentGateway.Models.TransactionStatus.Approved">
+            <summary>Pagamento aprovado com sucesso.</summary>
+        </member>
+        <member name="F:PaymentGateway.Models.TransactionStatus.Declined">
+            <summary>Pagamento recusado pelo banco emissor.</summary>
+        </member>
+        <member name="F:PaymentGateway.Models.TransactionStatus.InsufficientFunds">
+            <summary>Pagamento recusado por fundos insuficientes.</summary>
+        </member>
+        <member name="F:PaymentGateway.Models.TransactionStatus.InvalidCard">
+            <summary>Cartão inválido ou com dados incorretos.</summary>
+        </member>
+        <member name="F:PaymentGateway.Models.TransactionStatus.ExpiredCard">
+            <summary>Cartão expirado.</summary>
+        </member>
+        <member name="F:PaymentGateway.Models.TransactionStatus.ProcessingError">
+            <summary>Erro interno no processamento.</summary>
+        </member>
+        <member name="F:PaymentGateway.Models.TransactionStatus.DuplicateTransaction">
+            <summary>Transação duplicada detectada.</summary>
+        </member>
+        <member name="F:PaymentGateway.Models.TransactionStatus.LimitExceeded">
+            <summary>Transação acima do limite do cartão.</summary>
+        </member>
+        <member name="T:PaymentGateway.Services.CardValidationService">
+            <summary>
+            Implementa validações de cartão de crédito, incluindo o Algoritmo de Luhn.
+            </summary>
+        </member>
+        <member name="M:PaymentGateway.Services.CardValidationService.IsValidLuhn(System.String)">
+            <inheritdoc />
+            <remarks>
+            O Algoritmo de Luhn (ou "mod 10") é um checksum simples usado para validar
+            números de cartões de crédito. Funciona da seguinte forma:
+            1. Começando pelo penúltimo dígito, dobre o valor de cada segundo dígito da direita.
+            2. Se o dobro for maior que 9, subtraia 9.
+            3. Some todos os dígitos (os dobrados e os não dobrados).
+            4. Se o total for múltiplo de 10, o número é válido.
+            </remarks>
+        </member>
+        <member name="M:PaymentGateway.Services.CardValidationService.IsNotExpired(System.Int32,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:PaymentGateway.Services.CardValidationService.DetectCardBrand(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="M:PaymentGateway.Services.CardValidationService.Validate(PaymentGateway.Models.CardInfo)">
+            <inheritdoc />
+        </member>
+        <member name="T:PaymentGateway.Services.ICardValidationService">
+            <summary>
+            Serviço de validação de cartões de crédito.
+            </summary>
+        </member>
+        <member name="M:PaymentGateway.Services.ICardValidationService.IsValidLuhn(System.String)">
+            <summary>
+            Valida o número do cartão usando o Algoritmo de Luhn.
+            </summary>
+        </member>
+        <member name="M:PaymentGateway.Services.ICardValidationService.IsNotExpired(System.Int32,System.Int32)">
+            <summary>
+            Verifica se o cartão não está expirado.
+            </summary>
+        </member>
+        <member name="M:PaymentGateway.Services.ICardValidationService.DetectCardBrand(System.String)">
+            <summary>
+            Detecta a bandeira do cartão com base no prefixo do número.
+            </summary>
+        </member>
+        <member name="M:PaymentGateway.Services.ICardValidationService.Validate(PaymentGateway.Models.CardInfo)">
+            <summary>
+            Executa todas as validações no cartão e retorna os erros encontrados.
+            </summary>
+        </member>
+        <member name="T:PaymentGateway.Services.IPaymentService">
+            <summary>
+            Serviço principal de processamento de pagamentos.
+            </summary>
+        </member>
+        <member name="M:PaymentGateway.Services.IPaymentService.ProcessPaymentAsync(PaymentGateway.Models.PaymentRequest,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Processa uma requisição de pagamento de forma assíncrona,
+            simulando a latência de comunicação com um banco emissor.
+            </summary>
+            <param name="request">Dados do pagamento.</param>
+            <param name="correlationId">ID de correlação para rastreamento.</param>
+            <param name="cancellationToken">Token de cancelamento.</param>
+            <returns>Resposta com o resultado da transação.</returns>
+        </member>
+        <member name="M:PaymentGateway.Services.IPaymentService.ProcessRefundAsync(PaymentGateway.Models.RefundRequest,System.String,System.Threading.CancellationToken)">
+            <summary>
+            Realiza o estorno (total ou parcial) de uma transação aprovada.
+            </summary>
+        </member>
+        <member name="M:PaymentGateway.Services.IPaymentService.GetTransactionAsync(System.String,System.Threading.CancellationToken)">
+            <summary>
+            Consulta o status de uma transação pelo ID.
+            </summary>
+        </member>
+        <member name="T:PaymentGateway.Services.PaymentService">
+            <summary>
+            Processa pagamentos simulando latência bancária com async/await
+            e retorna resultados baseados em regras de negócio realistas.
+            </summary>
+        </member>
+        <member name="M:PaymentGateway.Services.PaymentService.ProcessPaymentAsync(PaymentGateway.Models.PaymentRequest,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:PaymentGateway.Services.PaymentService.ProcessRefundAsync(PaymentGateway.Models.RefundRequest,System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+        <member name="M:PaymentGateway.Services.PaymentService.GetTransactionAsync(System.String,System.Threading.CancellationToken)">
+            <inheritdoc />
+        </member>
+    </members>
+</doc>
